@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Application — PlaceIQ</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .status-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .status-badge {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .s-applied    { background:#e8f4fd; color:#1a6fa8; border:1px solid #bde0f7; }
+    .s-screening  { background:#fff8e6; color:#9a6c00; border:1px solid #f5dfa0; }
+    .s-interview  { background:#f0eaff; color:#5a2da8; border:1px solid #d4c0f5; }
+    .s-selected   { background:#e8fff2; color:#1a7a45; border:1px solid #b0f0d0; }
+    .s-rejected   { background:#fff0f0; color:#a81a1a; border:1px solid #f5c0c0; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-logo">PI</div>
+    <div class="nav-title">PlaceIQ <span>Placement Portal</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="icon">🏠</span> Home</a></li>
+    <li><a href="users.html"><span class="icon">🎓</span> Register</a></li>
+    <li><a href="resumes.html"><span class="icon">📄</span> Resume</a></li>
+    <li><a href="jobs.html"><span class="icon">💼</span> Jobs</a></li>
+    <li><a href="applications.html" class="active"><span class="icon">📋</span> Apply</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="tag">Step 3 of 3</div>
+    <h1>Apply for a Job</h1>
+    <p>Submit your application for a job posting. Make sure you've registered and uploaded your resume first.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="icon">📋</div>
+      <div>
+        <h2>Job Application</h2>
+        <p>POST /applications — Submits your application to the recruiter</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <form id="appForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Application ID <span class="req">*</span></label>
+            <input type="number" id="application_id" placeholder="e.g. 9001" required/>
+          </div>
+
+          <div class="form-group">
+            <label>User ID <span class="req">*</span></label>
+            <input type="number" id="user_id" placeholder="Your registered User ID" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Job ID <span class="req">*</span></label>
+            <input type="number" id="job_id" placeholder="Job ID to apply for" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Application Status <span class="req">*</span></label>
+            <select id="status" required>
+              <option value="">— Select status —</option>
+              <option value="APPLIED">Applied</option>
+              <option value="SCREENING">Screening</option>
+              <option value="INTERVIEW">Interview</option>
+              <option value="SELECTED">Selected</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" data-label="Submit Application">
+          🚀 Submit Application
+        </button>
+      </form>
+
+      <div style="margin-top:20px;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:10px;letter-spacing:0.5px;">APPLICATION STATUS GUIDE</div>
+        <div class="status-info">
+          <div class="status-badge s-applied">📨 Applied</div>
+          <div class="status-badge s-screening">🔍 Screening</div>
+          <div class="status-badge s-interview">🗣 Interview</div>
+          <div class="status-badge s-selected">✅ Selected</div>
+          <div class="status-badge s-rejected">❌ Rejected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px; padding:16px 20px; background:#eefff5; border:1px solid #b0f0d0; border-radius:10px; font-size:13px; color:#1a7a45;">
+    ✅ <strong>All done?</strong> You've completed all three steps of your placement journey — Registration → Resume → Application!
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+<script>
+  document.getElementById('appForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const valid = validateForm([
+      { id: 'application_id', label: 'Application ID', type: 'number' },
+      { id: 'user_id',        label: 'User ID',         type: 'number' },
+      { id: 'job_id',         label: 'Job ID',          type: 'number' },
+      { id: 'status',         label: 'Status' },
+    ]);
+    if (!valid) return;
+
+    const payload = {
+      application_id:   Number(document.getElementById('application_id').value.trim()),
+      user_id:          Number(document.getElementById('user_id').value.trim()),
+      job_id:           Number(document.getElementById('job_id').value.trim()),
+      status:           document.getElementById('status').value,
+      application_date: new Date().toISOString().split('T')[0],
+    };
+
+    const ok = await postData('/applications', payload);
+    if (ok) {
+      document.getElementById('appForm').reset();
+    }
+  });
+</script>
+</body>
+</html>

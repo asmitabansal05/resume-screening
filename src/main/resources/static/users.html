@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Registration — PlaceIQ</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-logo">PI</div>
+    <div class="nav-title">PlaceIQ <span>Placement Portal</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="icon">🏠</span> Home</a></li>
+    <li><a href="users.html" class="active"><span class="icon">🎓</span> Register</a></li>
+    <li><a href="resumes.html"><span class="icon">📄</span> Resume</a></li>
+    <li><a href="jobs.html"><span class="icon">💼</span> Jobs</a></li>
+    <li><a href="applications.html"><span class="icon">📋</span> Apply</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="tag">Step 1 of 3</div>
+    <h1>Student Registration</h1>
+    <p>Fill in your details to create your placement profile. All fields marked <span class="req">*</span> are required.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="icon">🎓</div>
+      <div>
+        <h2>Register as Student</h2>
+        <p>POST /users — Creates your placement profile</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <form id="userForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>User ID <span class="req">*</span></label>
+            <input type="number" id="user_id" placeholder="e.g. 1001" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="e.g. Rahul Sharma" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="e.g. rahul@college.edu" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="10-digit number" maxlength="10" required/>
+          </div>
+
+          <div class="form-group full">
+            <label>Branch / Department <span class="req">*</span></label>
+            <select id="branch" required>
+              <option value="">— Select your branch —</option>
+              <option>Computer Science Engineering</option>
+              <option>Information Technology</option>
+              <option>Electronics & Communication Engineering</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Electrical Engineering</option>
+              <option>Data Science & AI</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" data-label="Register Student">
+          🎓 Register Student
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div style="margin-top:24px; padding:16px 20px; background:#fff8f0; border:1px solid #f5d9c0; border-radius:10px; font-size:13px; color:#7c5a3a;">
+    💡 <strong>Next step:</strong> After registering, go to <a href="resumes.html" style="color:var(--accent);font-weight:600;">Resume Upload</a> to submit your resume.
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+<script>
+document.getElementById('userForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const valid = validateForm([
+    { id: 'user_id', label: 'User ID',      type: 'number' },
+    { id: 'name',    label: 'Full Name' },
+    { id: 'email',   label: 'Email',        type: 'email' },
+    { id: 'phone',   label: 'Phone Number', type: 'phone' },
+    { id: 'branch',  label: 'Branch' },
+  ]);
+  if (!valid) return;
+
+  const payload = {
+    user_id: Number(document.getElementById('user_id').value.trim()),
+    name:    document.getElementById('name').value.trim(),
+    email:   document.getElementById('email').value.trim(),
+    phone:   document.getElementById('phone').value.trim(),
+    branch:  document.getElementById('branch').value.trim(),
+  };
+
+  const ok = await postData('/users', payload);
+  if (ok) {
+    document.getElementById('userForm').reset();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Upload — PlaceIQ</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .char-count { font-size:11px; color:var(--text-muted); text-align:right; margin-top:4px; }
+    .tips { margin-top:20px; padding:16px 20px; background:#f0f4ff; border:1px solid #c8d8ff; border-radius:10px; }
+    .tips h4 { font-size:13px; font-weight:600; color:#2a3b8f; margin-bottom:8px; }
+    .tips ul { padding-left:18px; font-size:13px; color:#4a5a8f; line-height:1.8; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-logo">PI</div>
+    <div class="nav-title">PlaceIQ <span>Placement Portal</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="icon">🏠</span> Home</a></li>
+    <li><a href="users.html"><span class="icon">🎓</span> Register</a></li>
+    <li><a href="resumes.html" class="active"><span class="icon">📄</span> Resume</a></li>
+    <li><a href="jobs.html"><span class="icon">💼</span> Jobs</a></li>
+    <li><a href="applications.html"><span class="icon">📋</span> Apply</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="tag">Step 2 of 3</div>
+    <h1>Resume Upload</h1>
+    <p>Paste your resume content below. Our AI will analyse it against job requirements.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="icon">📄</div>
+      <div>
+        <h2>Upload Resume</h2>
+        <p>POST /resumes — Stores your resume for AI screening</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <form id="resumeForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Resume ID <span class="req">*</span></label>
+            <input type="number" id="resume_id" placeholder="e.g. 5001" required/>
+          </div>
+
+          <div class="form-group">
+            <label>User ID <span class="req">*</span></label>
+            <input type="number" id="user_id" placeholder="Your registered User ID" required/>
+          </div>
+
+          <div class="form-group full">
+            <label>Upload Date <span class="req">*</span></label>
+            <input type="date" id="upload_date" required/>
+          </div>
+
+          <div class="form-group full">
+            <label>Resume Content <span class="req">*</span></label>
+            <textarea id="resume_text" placeholder="Paste your full resume text here — education, skills, projects, experience, certifications…" maxlength="5000"></textarea>
+            <div class="char-count"><span id="charCount">0</span> / 5000 characters</div>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" data-label="Upload Resume">
+          📤 Upload Resume
+        </button>
+      </form>
+
+      <div class="tips">
+        <h4>📝 Tips for a stronger resume</h4>
+        <ul>
+          <li>Include specific skills with proficiency levels</li>
+          <li>Mention projects with technologies used</li>
+          <li>Add internship / work experience with outcomes</li>
+          <li>Include certifications and relevant coursework</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+<script>
+  // Set today's date as default
+  document.getElementById('upload_date').valueAsDate = new Date();
+
+  // Char counter
+  document.getElementById('resume_text').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+  });
+
+  document.getElementById('resumeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const valid = validateForm([
+      { id: 'resume_id',   label: 'Resume ID',     type: 'number' },
+      { id: 'user_id',     label: 'User ID',        type: 'number' },
+      { id: 'upload_date', label: 'Upload Date' },
+      { id: 'resume_text', label: 'Resume Content' },
+    ]);
+    if (!valid) return;
+
+    const payload = {
+      resume_id:   Number(document.getElementById('resume_id').value.trim()),
+      user_id:     Number(document.getElementById('user_id').value.trim()),
+      resume_text: document.getElementById('resume_text').value.trim(),
+      upload_date: document.getElementById('upload_date').value,
+    };
+
+    const ok = await postData('/resume', payload);
+    if (ok) {
+      document.getElementById('resumeForm').reset();
+      document.getElementById('charCount').textContent = '0';
+      document.getElementById('upload_date').valueAsDate = new Date();
+    }
+  });
+</script>
+</body>
+</html>

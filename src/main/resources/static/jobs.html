@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Posting — PlaceIQ</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .salary-hint { font-size:11px; color:var(--text-muted); margin-top:4px; }
+    .recruiter-note {
+      margin-top:20px;
+      padding:16px 20px;
+      background:#fff8e6;
+      border:1px solid #f5e2a0;
+      border-radius:10px;
+      font-size:13px;
+      color:#7c6520;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-logo">PI</div>
+    <div class="nav-title">PlaceIQ <span>Placement Portal</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="icon">🏠</span> Home</a></li>
+    <li><a href="users.html"><span class="icon">🎓</span> Register</a></li>
+    <li><a href="resumes.html"><span class="icon">📄</span> Resume</a></li>
+    <li><a href="jobs.html" class="active"><span class="icon">💼</span> Jobs</a></li>
+    <li><a href="applications.html"><span class="icon">📋</span> Apply</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="tag">Recruiter Panel</div>
+    <h1>Post a New Job</h1>
+    <p>Add a job opening to the placement portal. Students will be able to see and apply for it.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="icon">💼</div>
+      <div>
+        <h2>Job Posting</h2>
+        <p>POST /jobs — Lists the job on the portal for students</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <form id="jobForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Job ID <span class="req">*</span></label>
+            <input type="number" id="job_id" placeholder="e.g. 3001" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Job Title <span class="req">*</span></label>
+            <input type="text" id="job_title" placeholder="e.g. Software Engineer" required/>
+          </div>
+
+          <div class="form-group">
+            <label>Company <span class="req">*</span></label>
+            <input type="text" id="company" placeholder="e.g. Infosys Ltd." required/>
+          </div>
+
+          <div class="form-group">
+            <label>Location <span class="req">*</span></label>
+            <input type="text" id="location" placeholder="e.g. Bangalore, India" required/>
+          </div>
+
+          <div class="form-group full">
+            <label>Salary (Annual, ₹) <span class="req">*</span></label>
+            <input type="number" id="salary" placeholder="e.g. 700000" min="0" required/>
+            <div class="salary-hint">Enter annual CTC in Indian Rupees (e.g. 700000 for ₹7 LPA)</div>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" data-label="Post Job">
+          💼 Post Job
+        </button>
+      </form>
+
+      <div class="recruiter-note">
+        ⚠️ <strong>Recruiter Notice:</strong> After posting the job, you can also add required skills via the <code>/job-skills</code> API so AI screening can match candidates accurately.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+<script>
+  document.getElementById('jobForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const valid = validateForm([
+      { id: 'job_id',    label: 'Job ID',    type: 'number' },
+      { id: 'job_title', label: 'Job Title' },
+      { id: 'company',   label: 'Company' },
+      { id: 'location',  label: 'Location' },
+      { id: 'salary',    label: 'Salary',    type: 'number' },
+    ]);
+    if (!valid) return;
+
+    const payload = {
+      job_id:    Number(document.getElementById('job_id').value.trim()),
+      job_title: document.getElementById('job_title').value.trim(),
+      company:   document.getElementById('company').value.trim(),
+      location:  document.getElementById('location').value.trim(),
+      salary:    Number(document.getElementById('salary').value.trim()),
+    };
+
+    const ok = await postData('/jobs', payload);
+    if (ok) {
+      document.getElementById('jobForm').reset();
+    }
+  });
+</script>
+</body>
+</html>
